@@ -1,0 +1,18 @@
+[Unit]
+Description=Stała sesja Claude Code w tmux (Remote Control) – start po restarcie serwera
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=forking
+User=root
+WorkingDirectory=/root
+Environment=HOME=/root
+Environment=PATH=/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+# Nie startuje drugiej sesji, jeśli "claude" już działa (np. uruchomiona ręcznie skryptem /root/claude-vps.sh).
+ExecStart=/bin/bash -c 'tmux has-session -t claude 2>/dev/null || tmux new-session -d -s claude "claude --resume 8dc602e1-12b8-4fe7-a66c-9285f264fd71 --remote-control \'OpenFIT VPS\'; exec bash"'
+ExecStop=/bin/true
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

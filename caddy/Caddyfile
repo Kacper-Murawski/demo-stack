@@ -1,0 +1,37 @@
+# Demo stack – reverse proxy z automatycznym HTTPS (Let's Encrypt).
+# Wdrożenie: skopiuj do /etc/caddy/Caddyfile, podmień domenę, `systemctl reload caddy`.
+#   /      strona startowa z dwoma kafelkami (/srv/demo-landing, z katalogu landing/ tego repo)
+#   /fit/  Demo Fit  (kontener web na 127.0.0.1:18795, BASE_PATH=/fit)
+#   /gym/  Demo Gym  (kontener web na 127.0.0.1:18796, BASE_PATH=/gym)
+# Aplikacje słuchają tylko lokalnie; na świat wystawiony jest tylko Caddy (porty 80 i 443).
+tracker.mojvps.pl {
+	encode zstd gzip
+
+	handle /fit/* {
+		reverse_proxy 127.0.0.1:18795
+	}
+	handle /fit {
+		redir * /fit/ 308
+	}
+
+	handle /gym/* {
+		reverse_proxy 127.0.0.1:18796
+	}
+	handle /gym {
+		redir * /gym/ 308
+	}
+
+	# strona startowa; nieznane adresy → 404
+	handle {
+		root * /srv/demo-landing
+		header Cache-Control "public, max-age=300"
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}

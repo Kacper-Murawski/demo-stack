@@ -1,0 +1,4 @@
+# /etc/cron.d/demo-kopia – codzienna kopia danych Demo Fit + Demo Gym o 03:30
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+30 3 * * * root /usr/local/bin/demo-kopia >> /var/log/demo-kopia.log 2>&1
